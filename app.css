@@ -1,0 +1,948 @@
+/* Doomscroller Custom Premium Stylesheet */
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap');
+
+:root {
+    --bg-space: #070312;
+    --bg-main: #0c0822;
+    --bg-card: rgba(22, 16, 47, 0.7);
+    --bg-card-hover: rgba(36, 26, 75, 0.85);
+    --color-primary: #00f0ff;      /* Electric Cyan */
+    --color-secondary: #b500ff;    /* Neon Purple */
+    --color-warning: #ff0055;      /* Hot Neon Red/Pink */
+    --color-success: #00ff66;      /* Matrix Green */
+    --text-main: #f5f3ff;
+    --text-muted: #8d85a3;
+    --border-glow: rgba(181, 0, 255, 0.3);
+    --font-outfit: 'Outfit', sans-serif;
+    --shadow-neon: 0 0 15px rgba(0, 240, 255, 0.25);
+    --shadow-purple: 0 0 20px rgba(181, 0, 255, 0.3);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-outfit);
+}
+
+body {
+    background-color: var(--bg-space);
+    background-image: 
+        radial-gradient(at 10% 20%, rgba(181, 0, 255, 0.15) 0px, transparent 50%),
+        radial-gradient(at 90% 80%, rgba(0, 240, 255, 0.12) 0px, transparent 50%);
+    background-attachment: fixed;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    color: var(--text-main);
+}
+
+/* Phone Mockup Container (Desktop Only) */
+.phone-mockup-wrapper {
+    position: relative;
+    width: 410px;
+    height: 840px;
+    background: #020105;
+    border: 12px solid #231f33;
+    border-radius: 50px;
+    box-shadow: 
+        0 25px 50px -12px rgba(0, 0, 0, 0.7),
+        0 0 30px rgba(181, 0, 255, 0.15);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Phone Speaker Notch */
+.phone-notch {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 160px;
+    height: 30px;
+    background: #231f33;
+    border-bottom-left-radius: 20px;
+    border-bottom-right-radius: 20px;
+    z-index: 1000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.phone-notch::before {
+    content: '';
+    width: 60px;
+    height: 5px;
+    background: #110e1a;
+    border-radius: 10px;
+}
+
+/* App Main Container inside phone */
+.app-container {
+    width: 100%;
+    height: 100%;
+    background-color: var(--bg-main);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    padding-top: 30px; /* Space for Notch */
+}
+
+/* Responsive design - fullscreen on mobile devices */
+@media (max-width: 500px) {
+    body {
+        background: var(--bg-main);
+    }
+    .phone-mockup-wrapper {
+        width: 100vw;
+        height: 100vh;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+    }
+    .phone-notch {
+        display: none;
+    }
+    .app-container {
+        padding-top: 0;
+    }
+}
+
+/* Screen Layout & Navigation */
+.app-screen {
+    position: absolute;
+    top: 30px;
+    left: 0;
+    right: 0;
+    bottom: 60px; /* space for tab bar */
+    display: none;
+    flex-direction: column;
+    opacity: 0;
+    transform: translateY(15px);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+
+.app-screen::-webkit-scrollbar {
+    display: none;
+}
+
+.app-screen.active {
+    display: flex;
+    opacity: 1;
+    transform: translateY(0);
+    z-index: 10;
+}
+
+/* Fullscreen overlays that ignore tab bar */
+.app-screen.full-overlay {
+    bottom: 0;
+    top: 0;
+    z-index: 999;
+}
+
+/* Bottom Tab Navigation */
+.tab-navigation {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 65px;
+    background: rgba(12, 8, 34, 0.85);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    z-index: 100;
+    padding-bottom: env(safe-area-inset-bottom);
+}
+
+.tab-btn {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 600;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    flex: 1;
+    padding: 8px 0;
+    transition: color 0.3s ease, transform 0.2s ease;
+}
+
+.tab-btn svg {
+    width: 22px;
+    height: 22px;
+    fill: currentColor;
+    transition: transform 0.3s ease;
+}
+
+.tab-btn:hover {
+    color: var(--text-main);
+}
+
+.tab-btn.active {
+    color: var(--color-primary);
+    filter: drop-shadow(0 0 5px rgba(0, 240, 255, 0.4));
+}
+
+.tab-btn.active svg {
+    transform: scale(1.1);
+}
+
+/* Screen 1: Welcome/Setup */
+.setup-screen {
+    padding: 30px 20px;
+    justify-content: space-between;
+}
+
+.setup-header {
+    text-align: center;
+    margin-top: 20px;
+}
+
+.logo-glow {
+    font-size: 38px;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 20px rgba(181, 0, 255, 0.2);
+    letter-spacing: -0.5px;
+}
+
+.setup-subtitle {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-top: 10px;
+    line-height: 1.5;
+}
+
+.setup-card {
+    background: var(--bg-card);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 24px;
+    padding: 24px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    margin: 20px 0;
+    backdrop-filter: blur(10px);
+}
+
+.setup-label {
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--color-primary);
+    margin-bottom: 15px;
+    display: block;
+}
+
+/* Number Input Styling */
+.limit-input-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.limit-input {
+    width: 80px;
+    height: 60px;
+    background: rgba(0, 0, 0, 0.3);
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    color: var(--text-main);
+    font-size: 28px;
+    font-weight: 700;
+    text-align: center;
+    outline: none;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.limit-input:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.3);
+}
+
+.limit-unit {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+/* Preset Cards */
+.preset-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.preset-btn {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: var(--text-main);
+    padding: 12px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.preset-btn:hover {
+    background: rgba(181, 0, 255, 0.1);
+    border-color: var(--color-secondary);
+}
+
+.preset-btn.active {
+    background: linear-gradient(135deg, var(--color-secondary), rgba(181, 0, 255, 0.4));
+    border-color: var(--color-secondary);
+    box-shadow: 0 0 15px rgba(181, 0, 255, 0.3);
+}
+
+.btn-primary {
+    background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
+    border: none;
+    color: white;
+    padding: 18px;
+    border-radius: 20px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 20px;
+    transition: transform 0.2s ease, box-shadow 0.3s ease;
+    box-shadow: var(--shadow-purple);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 25px rgba(181, 0, 255, 0.5);
+}
+
+.btn-primary:active {
+    transform: translateY(1px);
+}
+
+/* Screen 2: Doomscroll Feed */
+.feed-header {
+    height: 60px;
+    padding: 0 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    background: rgba(12, 8, 34, 0.8);
+    backdrop-filter: blur(10px);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+}
+
+.feed-title {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    background: linear-gradient(90deg, var(--text-main), var(--color-primary));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* Dynamic Timer Display */
+.timer-container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.05);
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    font-weight: 600;
+    font-size: 13px;
+    transition: all 0.3s ease;
+}
+
+.timer-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color-success);
+    box-shadow: 0 0 8px var(--color-success);
+    animation: pulse 1.5s infinite;
+}
+
+.timer-container.warning {
+    border-color: var(--color-warning);
+    background: rgba(255, 0, 85, 0.05);
+    color: var(--color-warning);
+}
+
+.timer-container.warning .timer-dot {
+    background: var(--color-warning);
+    box-shadow: 0 0 8px var(--color-warning);
+}
+
+@keyframes pulse {
+    0% { opacity: 0.4; }
+    50% { opacity: 1; }
+    100% { opacity: 0.4; }
+}
+
+/* Feed List & Posts */
+.feed-content {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    padding: 15px;
+}
+
+.post-card {
+    background: var(--bg-card);
+    border: 1px solid rgba(255, 255, 255, 0.04);
+    border-radius: 20px;
+    overflow: hidden;
+    transition: transform 0.3s ease;
+}
+
+.post-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 15px;
+}
+
+.post-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--color-secondary), var(--color-primary));
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.post-meta {
+    display: flex;
+    flex-direction: column;
+}
+
+.post-author {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.post-time {
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+.post-body {
+    padding: 0 15px 12px 15px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--text-main);
+}
+
+.post-media {
+    width: 100%;
+    height: 220px;
+    background: #110e24;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    position: relative;
+    border-top: 1px solid rgba(255, 255, 255, 0.02);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+}
+
+.post-media-svg {
+    opacity: 0.15;
+    width: 100%;
+    height: 100%;
+}
+
+.post-media-gradient {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(45deg, rgba(181, 0, 255, 0.1), rgba(0, 240, 255, 0.08));
+}
+
+.post-media-caption {
+    position: absolute;
+    bottom: 12px;
+    left: 15px;
+    font-size: 18px;
+    font-weight: 800;
+    color: rgba(255, 255, 255, 0.9);
+    text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+}
+
+.post-actions {
+    display: flex;
+    justify-content: space-around;
+    padding: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.03);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.post-action-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.post-action-btn:hover {
+    color: var(--color-primary);
+}
+
+.post-action-btn svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+}
+
+.post-action-btn.liked {
+    color: var(--color-warning);
+}
+
+/* Feed Footer / Loader */
+.feed-loader {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    color: var(--text-muted);
+    font-size: 13px;
+    gap: 8px;
+}
+
+.spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(0, 240, 255, 0.2);
+    border-top-color: var(--color-primary);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Screen 3: Warning Screen (Overlay) */
+.warning-screen {
+    background: rgba(10, 5, 20, 0.96);
+    padding: 30px 25px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    z-index: 1000;
+}
+
+.warning-icon-glow {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: rgba(255, 0, 85, 0.1);
+    border: 2px solid var(--color-warning);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: var(--color-warning);
+    margin-bottom: 25px;
+    animation: warning-flash 1s infinite alternate;
+    box-shadow: 0 0 20px rgba(255, 0, 85, 0.3);
+}
+
+.warning-icon-glow svg {
+    width: 40px;
+    height: 40px;
+    fill: currentColor;
+}
+
+@keyframes warning-flash {
+    from {
+        box-shadow: 0 0 10px rgba(255, 0, 85, 0.2);
+        border-color: rgba(255, 0, 85, 0.6);
+    }
+    to {
+        box-shadow: 0 0 25px rgba(255, 0, 85, 0.7);
+        border-color: var(--color-warning);
+    }
+}
+
+.warning-title {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--color-warning);
+    text-transform: uppercase;
+    letter-spacing: -0.5px;
+    margin-bottom: 12px;
+}
+
+.warning-msg {
+    font-size: 14px;
+    color: var(--text-main);
+    line-height: 1.6;
+    margin-bottom: 35px;
+    padding: 0 10px;
+}
+
+.warning-msg span {
+    color: var(--color-primary);
+    font-weight: 600;
+}
+
+.warning-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+}
+
+.btn-secondary {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--text-main);
+    padding: 16px;
+    border-radius: 16px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+.btn-warning-action {
+    background: linear-gradient(90deg, var(--color-warning), #e6004c);
+    border: none;
+    color: white;
+    padding: 18px;
+    border-radius: 16px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 5px 15px rgba(255, 0, 85, 0.3);
+    transition: all 0.2s ease;
+}
+
+.btn-warning-action:hover {
+    box-shadow: 0 0 25px rgba(255, 0, 85, 0.5);
+    transform: translateY(-1px);
+}
+
+/* Screen 4: Camera Capture */
+.camera-screen {
+    background: #000;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 30px 20px;
+}
+
+.camera-header {
+    text-align: center;
+}
+
+.camera-title {
+    font-size: 16px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--color-warning);
+}
+
+.camera-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 4px;
+}
+
+.camera-viewfinder {
+    flex: 1;
+    margin: 30px 0;
+    border-radius: 24px;
+    overflow: hidden;
+    position: relative;
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    background: #070312;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.camera-viewfinder video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scaleX(-1); /* Mirror view for front camera */
+}
+
+/* Viewfinder Overlay Guides */
+.camera-overlay-grid {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    pointer-events: none;
+}
+
+.camera-overlay-grid::before,
+.camera-overlay-grid::after {
+    content: '';
+    position: absolute;
+    background: rgba(255, 255, 255, 0.15);
+}
+
+/* Shutter Flash Screen Overlay */
+.camera-flash {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: #fff;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 100;
+}
+
+.shutter-animation {
+    animation: flash-animation 0.3s ease-out;
+}
+
+@keyframes flash-animation {
+    0% { opacity: 0; }
+    30% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+/* Countdown Overlay */
+.camera-countdown {
+    position: absolute;
+    font-size: 90px;
+    font-weight: 800;
+    color: white;
+    text-shadow: 0 0 20px rgba(0, 0, 0, 0.8), 0 0 10px var(--color-warning);
+    z-index: 10;
+    display: none;
+}
+
+.camera-countdown.active {
+    display: block;
+    animation: countdown-scale 1s infinite;
+}
+
+@keyframes countdown-scale {
+    0% { transform: scale(1.5); opacity: 0; }
+    50% { opacity: 1; }
+    100% { transform: scale(0.8); opacity: 0; }
+}
+
+/* Screen 5: Result Screen ("Bu kadar mısın?") */
+.result-screen {
+    padding: 30px 20px;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.shame-frame {
+    position: relative;
+    background: #fff;
+    padding: 12px 12px 35px 12px;
+    border-radius: 12px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+    transform: rotate(-3deg);
+    margin: 20px 0;
+    width: 280px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    animation: card-wiggle 4s infinite ease-in-out alternate;
+}
+
+@keyframes card-wiggle {
+    0% { transform: rotate(-3deg) translateY(0); }
+    100% { transform: rotate(3deg) translateY(-8px); }
+}
+
+.shame-photo {
+    width: 256px;
+    height: 256px;
+    object-fit: cover;
+    background: #000;
+    border-radius: 4px;
+}
+
+.shame-frame-caption {
+    position: absolute;
+    bottom: 8px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: #333;
+}
+
+.shame-header-title {
+    font-size: 36px;
+    font-weight: 800;
+    color: var(--color-warning);
+    text-align: center;
+    margin-top: 10px;
+    animation: glitch 1.5s infinite;
+    text-transform: uppercase;
+}
+
+@keyframes glitch {
+    0% { text-shadow: 2px 0 0 rgba(255,0,85,0.5), -2px 0 0 rgba(0,240,255,0.5); }
+    50% { text-shadow: -2px 0 0 rgba(255,0,85,0.5), 2px 0 0 rgba(0,240,255,0.5); }
+    100% { text-shadow: 2px 0 0 rgba(255,0,85,0.5), -2px 0 0 rgba(0,240,255,0.5); }
+}
+
+.shame-report {
+    background: var(--bg-card);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 16px;
+    padding: 15px;
+    width: 100%;
+    margin-bottom: 20px;
+    font-size: 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.shame-report-row {
+    display: flex;
+    justify-content: space-between;
+}
+
+.shame-report-value {
+    font-weight: 600;
+    color: var(--color-primary);
+}
+
+.shame-report-value.fail {
+    color: var(--color-warning);
+}
+
+/* Screen 6: Gallery of Shame */
+.gallery-screen {
+    padding: 20px;
+}
+
+.gallery-header {
+    margin-bottom: 20px;
+}
+
+.gallery-title {
+    font-size: 24px;
+    font-weight: 800;
+    background: linear-gradient(90deg, var(--color-warning), var(--color-secondary));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.gallery-sub {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 4px;
+}
+
+.gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+.gallery-item {
+    background: var(--bg-card);
+    border: 1px solid rgba(255, 255, 255, 0.04);
+    border-radius: 16px;
+    padding: 8px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    position: relative;
+}
+
+.gallery-item img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
+.gallery-item-info {
+    font-size: 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.gallery-item-date {
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+.gallery-item-overtime {
+    color: var(--color-warning);
+}
+
+.gallery-empty {
+    grid-column: span 2;
+    text-align: center;
+    padding: 60px 0;
+    color: var(--text-muted);
+    font-size: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.gallery-empty svg {
+    width: 40px;
+    height: 40px;
+    fill: rgba(255,255,255,0.1);
+}
+
+/* UI Helper classes */
+.flex-grow {
+    flex-grow: 1;
+}
+
+.hidden {
+    display: none !important;
+}

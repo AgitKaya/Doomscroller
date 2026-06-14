@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doomscroller - İradeni Test Et</title>
+    <link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+    <!-- Phone mockup wrapper for desktop simulation -->
+    <div class="phone-mockup-wrapper">
+        <div class="phone-notch"></div>
+        
+        <div class="app-container">
+            
+            <!-- SCREEN 1: Setup Screen -->
+            <div id="screen-setup" class="app-screen active setup-screen">
+                <div class="setup-header">
+                    <h1 class="logo-glow">Doomscroller</h1>
+                    <p class="setup-subtitle">Dopamin döngüsüne girmeden önce sınırını belirle. Kendine verdiğin sözü tutabilecek misin?</p>
+                </div>
+
+                <div class="setup-card">
+                    <label class="setup-label">Zaman Sınırı</label>
+                    <div class="limit-input-container">
+                        <input type="number" id="limit-input" class="limit-input" value="30" min="1" max="3600">
+                        <span class="limit-unit">saniye</span>
+                    </div>
+                    
+                    <label class="setup-label" style="font-size: 11px; margin-top: 15px;">Hızlı Seçimler</label>
+                    <div class="preset-grid">
+                        <button class="preset-btn active" data-seconds="10">10 sn (Test)</button>
+                        <button class="preset-btn" data-seconds="30">30 sn</button>
+                        <button class="preset-btn" data-seconds="60">60 sn</button>
+                    </div>
+                </div>
+
+                <div class="setup-footer">
+                    <button id="start-scroll-btn" class="btn-primary">KAYDIRMAYA BAŞLA</button>
+                </div>
+            </div>
+
+            <!-- SCREEN 2: Doomscroll Feed Screen -->
+            <div id="screen-feed" class="app-screen">
+                <div class="feed-header">
+                    <span class="feed-title">DoomScroll</span>
+                    <div id="timer-container" class="timer-container">
+                        <div class="timer-dot"></div>
+                        <span id="timer-text">00:00</span>
+                    </div>
+                </div>
+                
+                <div id="feed-list" class="feed-content">
+                    <!-- Dynamic posts injected here -->
+                </div>
+                
+                <div class="feed-loader">
+                    <div class="spinner"></div>
+                    <span>Daha fazla çöp yükleniyor...</span>
+                </div>
+            </div>
+
+            <!-- SCREEN 3: Warning Screen (Full Overlay) -->
+            <div id="screen-warning" class="app-screen full-overlay warning-screen">
+                <div class="warning-icon-glow">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+                    </svg>
+                </div>
+                <h2 class="warning-title">Dur! Limit Bitti</h2>
+                <p class="warning-msg">
+                    Kendine ayırdığın süreyi doldurdun. <br>
+                    Şu an <span>iradeni test ediyorsun</span>. <br>
+                    Eğer devam edersen, ön kamera açılacak ve iradesizliğinin belgesi utanç galerine kaydedilecektir.
+                </p>
+                <div class="warning-actions">
+                    <button id="warning-exit-btn" class="btn-secondary">Çıkış Yap (İradeliyim)</button>
+                    <button id="warning-continue-btn" class="btn-warning-action">Yine de Devam Et (İradesizim)</button>
+                </div>
+            </div>
+
+            <!-- SCREEN 4: Camera Capture Screen (Full Overlay) -->
+            <div id="screen-camera" class="app-screen full-overlay camera-screen">
+                <div class="camera-header">
+                    <h2 class="camera-title">İradesizlik Tespiti</h2>
+                    <p class="camera-sub">Kameraya bak, kanıt hazırlanıyor...</p>
+                </div>
+
+                <div class="camera-viewfinder">
+                    <video id="camera-preview" autoplay playsinline muted></video>
+                    <div class="camera-overlay-grid"></div>
+                    <div id="camera-countdown" class="camera-countdown">3</div>
+                    <div id="camera-flash" class="camera-flash"></div>
+                </div>
+                
+                <div style="height: 50px;"></div>
+            </div>
+
+            <!-- SCREEN 5: Result Screen ("Bu kadar mısın?") (Full Overlay) -->
+            <div id="screen-result" class="app-screen full-overlay result-screen">
+                <div>
+                    <h2 class="shame-header-title">BU KADAR MISIN?</h2>
+                    <p style="color: var(--text-muted); text-align: center; font-size: 13px;">Kendi limitini aşarak doyumsuzluğunu kanıtladın.</p>
+                </div>
+
+                <div class="shame-frame">
+                    <img id="shame-photo" src="" alt="Utanç Selfie" class="shame-photo">
+                    <div class="shame-frame-caption">İRADESİZLİK ANITI</div>
+                </div>
+
+                <div class="shame-report">
+                    <div class="shame-report-row">
+                        <span>Hedeflenen Limit:</span>
+                        <span id="report-limit" class="shame-report-value">10 sn</span>
+                    </div>
+                    <div class="shame-report-row">
+                        <span>Kaydırma Süren:</span>
+                        <span id="report-spent" class="shame-report-value">11 sn</span>
+                    </div>
+                    <div class="shame-report-row">
+                        <span>Geçen Süre:</span>
+                        <span id="report-exceeded" class="shame-report-value fail">+1 sn</span>
+                    </div>
+                    <div class="shame-report-row">
+                        <span>Tarih & Saat:</span>
+                        <span id="report-date" class="shame-report-value">14.06.2026 15:45</span>
+                    </div>
+                </div>
+
+                <button id="shame-close-btn" class="btn-primary" style="margin-top: 0; width: 100%;">UTANÇ GALERİSİNE GİT</button>
+            </div>
+
+            <!-- SCREEN 6: Gallery of Shame Screen -->
+            <div id="screen-gallery" class="app-screen gallery-screen">
+                <div class="gallery-header" style="display: flex; justify-content: space-between; align-items: flex-start;">
+                    <div>
+                        <h2 class="gallery-title">Utanç Galerisi</h2>
+                        <p class="gallery-sub">Sözünü tutamadığın anların fotoğraf arşivi.</p>
+                    </div>
+                    <button id="clear-gallery-btn" class="btn-secondary" style="padding: 8px 12px; font-size: 11px; border-radius: 8px;">Temizle</button>
+                </div>
+
+                <div id="gallery-grid" class="gallery-grid">
+                    <!-- Dynamic gallery items -->
+                </div>
+            </div>
+
+            <!-- Bottom Navigation Bar -->
+            <nav class="tab-navigation">
+                <button class="tab-btn active" data-screen="setup">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H7c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.04-.42 1.99-1.07 2.75z"/>
+                    </svg>
+                    <span>Sınır</span>
+                </button>
+                <button class="tab-btn" data-screen="feed">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-1 9h-4v4h-2v-4H9V9h4V5h2v4h4v2z"/>
+                    </svg>
+                    <span>Doomscroll</span>
+                </button>
+                <button class="tab-btn" data-screen="gallery">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M22 16V4c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2zm-11-4l2.03 2.71L16 11l4 5H8l3-4zM2 6v14c0 1.1.9 2 2 2h14v-2H4V6H2z"/>
+                    </svg>
+                    <span>Galeri</span>
+                </button>
+            </nav>
+
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
